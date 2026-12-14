@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Serena Hollywood | PBG</title>
+<meta name="description" content="Serena Hollywood — Guatemala 5984, Palermo Hollywood. Recorré el edificio, los pisos y cada unidad.">
+<meta property="og:title" content="Serena Hollywood | PBG">
+<meta property="og:image" content="media/render/atardecer_m.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css?v=1">
+</head>
+<body>
+
+<!-- Portada -->
+<section id="portada" class="pantalla activa">
+  <div class="portada-img"></div>
+  <div class="portada-centro">
+    <div class="sello"><svg viewBox="0 0 40 30" class="iso"><use href="#iso"/></svg><span class="marca">serena</span><small>HOLLYWOOD</small></div>
+    <button id="btnEntrar" class="btn-vidrio">Entrar</button>
+  </div>
+</section>
+
+<!-- Intro -->
+<section id="intro" class="pantalla">
+  <video id="introVideo" playsinline muted preload="none"></video>
+  <div class="intro-pie"><button id="btnOmitir" class="pill">Omitir intro</button><span id="introFalta"></span></div>
+</section>
+
+<!-- Edificio -->
+<section id="edificio" class="pantalla">
+  <div class="fondo-borroso" id="edFondo"></div>
+  <div class="ed-marco" id="edMarco">
+    <img id="edImg" alt="">
+    <div id="edFranjas"></div>
+  </div>
+  <button class="flecha izq" id="edPrev" aria-label="Vista anterior">‹</button>
+  <button class="flecha der" id="edNext" aria-label="Vista siguiente">›</button>
+  <button id="btnVerPisos" class="btn-blanco centro">☷ Ver pisos</button>
+  <div class="ed-titulo" id="edTitulo"></div>
+</section>
+
+<!-- Planta -->
+<section id="planta" class="pantalla">
+  <aside class="pl-lista" id="plLista"></aside>
+  <div class="pl-area">
+    <div class="pl-marco" id="plMarco"><img id="plImg" alt=""><div id="plPuntos"></div></div>
+  </div>
+</section>
+
+<!-- Barra superior -->
+<header id="barra" class="oculto">
+  <div class="izq">
+    <button class="ico" id="btnMenu" aria-label="Menú">☰</button>
+    <button class="ico oculto" id="btnVolver" aria-label="Volver">←</button>
+  </div>
+  <button id="btnBuscar" class="buscar">⌕ &nbsp;Buscar unidades</button>
+  <div class="der">
+    <button class="ico" id="btnGaleria" aria-label="Galería" title="Galería">▦</button>
+    <button class="ico" id="btnPantalla" aria-label="Pantalla completa" title="Pantalla completa">⛶</button>
+  </div>
+</header>
+
+<nav id="pisos" class="oculto"><h4>Pisos</h4><div id="pisosLista"></div></nav>
+
+<!-- Menú lateral -->
+<div id="velo" class="oculto"></div>
+<aside id="menu" class="oculto">
+  <button class="ico cerrar" data-cerrar>‹</button>
+  <div class="sello chico"><svg viewBox="0 0 40 30" class="iso"><use href="#iso"/></svg><span class="marca">serena</span><small>HOLLYWOOD</small></div>
+  <p class="dato" id="mDireccion"></p><p class="dato" id="mBarrio"></p>
+  <a data-ir="intro">Intro</a>
+  <a data-ir="edificio">El edificio</a>
+  <a data-ir="galeria">Galería</a>
+  <a id="mBrochure" target="_blank" rel="noopener">Brochure ↓</a>
+  <a data-ir="ubicacion">Ubicación</a>
+  <a data-ir="contacto">Contacto</a>
+  <div id="mProyectos"></div>
+  <div class="pbg">PBG <small>DESARROLLOS</small></div>
+</aside>
+
+<div id="modales"></div>
+<a id="wa" class="oculto" target="_blank" rel="noopener" aria-label="Contactar">✆</a>
+<div id="aviso"></div>
+
+<svg width="0" height="0" style="position:absolute"><symbol id="iso" viewBox="0 0 40 30"><g fill="currentColor"><path d="M3 5 20 1l17 4-17 4z"/><path d="M3 11.500 20 7.500l17 4-17 4z"/><path d="M3 18 20 14l17 4-17 4z"/><path d="M3 24.500 20 20.500l17 4-17 4z"/></g></symbol></svg>
+
+<script src="estados.js?v=1"></script>
+<script src="data.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
