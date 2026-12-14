@@ -19,14 +19,16 @@ const CONFIG = {
 /* Recorte que se le hizo al plano general (ver tools/procesar_material.py) */
 const RECORTE = { x0: 420, y0: 70, w: 1100, h: 815 };
 
-/* Vistas del edificio. La primera es la que permite elegir piso tocando la fachada. */
+/* Posiciones de cámara alrededor del edificio. Entre una y la siguiente hay un video de pasaje
+   (media/video/t_01.mp4, t_12.mp4 y sus vueltas t_10.mp4, t_21.mp4). */
 const VISTAS = [
-  { id: "atardecer", titulo: "Frente sobre Arévalo", ratio: 2000 / 1594, pisos: true },
-  { id: "frente", titulo: "Desde la esquina", ratio: 2200 / 1476 },
-  { id: "esquina", titulo: "Esquina Guatemala y Arévalo", ratio: 1753 / 2200 },
-  { id: "ochava", titulo: "La ochava", ratio: 1753 / 2200 },
-  { id: "guatemala", titulo: "Frente sobre Guatemala", ratio: 1753 / 2200 },
+  { id: "pos0", titulo: "Frente sobre Guatemala" },
+  { id: "pos1", titulo: "Esquina Guatemala y Arévalo" },
+  { id: "pos2", titulo: "Frente sobre Arévalo" },
 ];
+const RATIO_VISTA = 1076 / 1920;
+/* Render fijo sobre el que se elige piso tocando la fachada */
+const VISTA_PISOS = { id: "atardecer", titulo: "Elegí un piso", ratio: 2000 / 1594 };
 
 /* Franjas de cada piso sobre el render del frente (fracción del alto de la imagen) */
 const FRANJAS = { x0: 0.11, x1: 0.875, pisos: [

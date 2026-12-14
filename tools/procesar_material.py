@@ -45,3 +45,15 @@ vid(os.path.join(v,'crudos','0.Serena Hollywood Completo crudo.mov'), os.path.jo
 for s in glob.glob(os.path.join(SRC,'Brochure','*.pdf')):
     shutil.copy(s, os.path.join(M,'Serena-Hollywood-Brochure.pdf'))
 print('listo')
+
+# Pasajes entre vistas del edificio: salen de un solo clip ("Alternativa Intro"), partido en dos
+# y también dado vuelta, para que ir y volver sea continuo. Las fotos fijas son cuadros del mismo clip.
+clip = os.path.join(v, 'crudos', 'Alternativa Intro.mov')
+def tramo(f, dst):
+    subprocess.run(['ffmpeg','-v','error','-y','-i',clip,'-an','-vf',f+',setpts=(PTS-STARTPTS)/1.35','-c:v','libx264','-crf','23','-preset','slow','-pix_fmt','yuv420p','-movflags','+faststart',os.path.join(M,'video',dst)], check=True)
+tramo('trim=start_frame=0:end_frame=121', 't_01.mp4'); tramo('trim=start_frame=120:end_frame=241', 't_12.mp4')
+tramo('trim=start_frame=0:end_frame=121,reverse', 't_10.mp4'); tramo('trim=start_frame=120:end_frame=241,reverse', 't_21.mp4')
+for n, nombre in [(0,'pos0'),(120,'pos1'),(240,'pos2')]:
+    d = os.path.join(M,'render',nombre+'.jpg')
+    subprocess.run(['ffmpeg','-v','error','-y','-i',clip,'-vf',f'select=eq(n\\,{n})','-frames:v','1','-q:v','2',d], check=True)
+    jpg(d, os.path.join(M,'render',nombre+'_m.jpg'), 400, q=72)

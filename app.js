@@ -51,33 +51,56 @@ function encajar(marco, ratio, area, margen = 0) {
   marco.style.width = w + "px"; marco.style.height = alto + "px";
 }
 function ajustar() {
-  encajar($("#edMarco"), VISTAS[vista].ratio, $("#edificio"));
+  encajar($("#edMarco"), enPisos() ? VISTA_PISOS.ratio : RATIO_VISTA, $("#edificio"));
   const area = $(".pl-area");
   if (area.clientWidth) encajar($("#plMarco"), RECORTE.w / RECORTE.h, area, innerWidth < 820 ? 6 : 28);
 }
 addEventListener("resize", ajustar);
+const enPisos = () => $("#edificio").classList.contains("pisos");
+VISTAS.forEach((v) => { new Image().src = `media/render/${v.id}.jpg`; }); // se precargan para que el pasaje no parpadee
 
-function verVista(i) {
-  vista = (i + VISTAS.length) % VISTAS.length;
-  const v = VISTAS[vista], img = $("#edImg");
-  img.style.opacity = 0;
-  const nueva = new Image();
-  nueva.onload = () => { img.src = nueva.src; img.style.opacity = 1; };
+function ponerFoto(v, alTerminar) {
+  const img = $("#edImg"), nueva = new Image();
+  nueva.onload = () => { img.src = nueva.src; alTerminar && alTerminar(); };
   nueva.src = `media/render/${v.id}.jpg`;
   $("#edFondo").style.backgroundImage = `url(media/render/${v.id}_m.jpg)`;
   $("#edTitulo").textContent = v.titulo;
-  if (!v.pisos) modoPisos(false);
-  ajustar();
+}
+function flechas() {
+  $("#edPrev").classList.toggle("oculto", enPisos() || vista === 0);
+  $("#edNext").classList.toggle("oculto", enPisos() || vista === VISTAS.length - 1);
+}
+/* Pasa a la posición vecina reproduciendo el video de pasaje; al terminar queda la foto fija de destino */
+let pasando = false;
+function pasar(dir) {
+  const destino = vista + dir;
+  if (pasando || enPisos() || destino < 0 || destino >= VISTAS.length) return;
+  pasando = true;
+  const v = $("#edVideo"), origen = vista;
+  const terminar = () => {
+    vista = destino;
+    ponerFoto(VISTAS[destino], () => { v.classList.remove("ver"); v.removeAttribute("src"); v.load(); pasando = false; flechas(); });
+  };
+  v.onplaying = () => v.classList.add("ver");
+  v.onended = terminar; v.onerror = terminar;
+  v.src = `media/video/t_${origen}${destino}.mp4`;
+  $("#edTitulo").textContent = "";
+  v.play().catch(terminar);
 }
 function modoPisos(si) {
-  if (si && !VISTAS[vista].pisos) verVista(VISTAS.findIndex((v) => v.pisos));
+  if (pasando) return;
   $("#edificio").classList.toggle("pisos", si);
   $("#btnVerPisos").textContent = si ? "✕ Cerrar pisos" : "☷ Ver pisos";
   $("#pisos").classList.toggle("oculto", !si && pantalla !== "planta");
+  const img = $("#edImg"); img.style.opacity = 0;
+  ajustar();
+  ponerFoto(si ? VISTA_PISOS : VISTAS[vista], () => { img.style.opacity = 1; });
+  flechas();
 }
-$("#edPrev").onclick = () => verVista(vista - 1);
-$("#edNext").onclick = () => verVista(vista + 1);
-$("#btnVerPisos").onclick = () => modoPisos(!$("#edificio").classList.contains("pisos"));
+$("#edPrev").onclick = () => pasar(-1);
+$("#edNext").onclick = () => pasar(1);
+addEventListener("keydown", (e) => { if (pantalla === "edificio" && !$("#modales").children.length) { if (e.key === "ArrowRight") pasar(1); if (e.key === "ArrowLeft") pasar(-1); } });
+$("#btnVerPisos").onclick = () => modoPisos(!enPisos());
 
 FRANJAS.pisos.forEach(([id, y0, y1]) => {
   const f = h(`<div class="franja" data-piso="${id}" style="left:${FRANJAS.x0 * 100}%;width:${(FRANJAS.x1 - FRANJAS.x0) * 100}%;top:${y0 * 100}%;height:${(y1 - y0) * 100}%"><span>${pisoDe(id).corto}</span></div>`);
@@ -298,7 +321,7 @@ $("#wa").href = linkContacto(`¡Hola! Me gustaría recibir más información sob
 if (!CONFIG.whatsapp) { $("#wa").style.background = "var(--marron)"; $("#wa").textContent = "✉"; }
 
 /* ---------- arranque ---------- */
-verVista(0);
+ponerFoto(VISTAS[0]); flechas();
 const mm = location.hash.match(/^#(u|piso)=(\w+)$/);
 if (mm && mm[1] === "u" && unidad(mm[2])) { verPiso(unidad(mm[2]).piso); verUnidad(mm[2]); }
 else if (mm && pisoDe(mm[2])) verPiso(mm[2]);
