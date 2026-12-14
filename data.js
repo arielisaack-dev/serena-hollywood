@@ -8,7 +8,7 @@ const CONFIG = {
   barrio: "Palermo Hollywood · CABA",
   // WhatsApp comercial en formato internacional sin "+"
   whatsapp: "5491155861071",
-  mensajeReunion: "¡Hola! Quiero agendar una reunión para conocer el proyecto Serena Hollywood.",
+  mensajeReunion: "Quiero agendar reunión",
   instagram: "https://www.instagram.com/pbg_desarrollos/",
   brochure: "media/Serena-Hollywood-Brochure.pdf",
   mapa: "https://www.google.com/maps?q=Guatemala%205984%2C%20Buenos%20Aires&z=16&output=embed",
