@@ -6,8 +6,9 @@ const CONFIG = {
   nombre: "Serena Hollywood",
   direccion: "Guatemala 5984, esq. Arévalo",
   barrio: "Palermo Hollywood · CABA",
-  // WhatsApp comercial en formato internacional sin "+", ej: "5491155556666". Vacío = el botón lleva a Instagram.
-  whatsapp: "",
+  // WhatsApp comercial en formato internacional sin "+"
+  whatsapp: "5491155861071",
+  mensajeReunion: "¡Hola! Quiero agendar una reunión para conocer el proyecto Serena Hollywood.",
   instagram: "https://www.instagram.com/pbg_desarrollos/",
   brochure: "media/Serena-Hollywood-Brochure.pdf",
   mapa: "https://www.google.com/maps?q=Guatemala%205984%2C%20Buenos%20Aires&z=16&output=embed",

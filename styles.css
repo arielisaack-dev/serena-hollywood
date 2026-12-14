@@ -60,7 +60,7 @@ body.claro .buscar{background:#fff;color:var(--marron-osc);border-color:var(--ar
 .btn-blanco{background:rgba(255,255,255,.94);border-radius:30px;padding:9px 20px;font-weight:500;box-shadow:var(--sombra);color:var(--marron-osc)}
 .btn-blanco.centro{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:3}
 #edificio.pisos .btn-blanco.centro{top:auto;bottom:22px;transform:translateX(-50%)}
-.ed-titulo{position:absolute;left:16px;bottom:18px;color:#fff;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.7);z-index:3}
+.ed-titulo{position:absolute;left:16px;bottom:18px;max-width:calc(100% - 230px);color:#fff;font-family:"Cormorant Garamond",serif;font-style:italic;font-size:22px;text-shadow:0 1px 6px rgba(0,0,0,.7);z-index:3}
 
 /* Selector de pisos */
 #pisos{position:fixed;right:14px;top:66px;z-index:15;background:rgba(255,255,255,.93);border-radius:10px;padding:8px 6px;box-shadow:var(--sombra);text-align:center;max-height:calc(100% - 150px);overflow:auto}
@@ -171,7 +171,9 @@ table.comp td:first-child{text-align:left;color:var(--gris)}
 .luz button{position:absolute;color:#fff;font-size:34px;width:54px;height:54px}
 .luz .x{right:10px;top:8px}.luz .a{left:8px;top:50%}.luz .s{right:8px;top:50%}
 
-#wa{position:fixed;right:16px;bottom:16px;z-index:25;width:52px;height:52px;border-radius:50%;background:#25d366;color:#fff;font-size:26px;display:grid;place-items:center;box-shadow:var(--sombra)}
+#wa{position:fixed;right:16px;bottom:16px;z-index:50;height:48px;padding:0 20px 0 16px;border-radius:30px;background:#25d366;color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;gap:8px;box-shadow:var(--sombra);white-space:nowrap}
+#wa:hover{background:#1fbd5a}
+.ficha .cuerpo,.caja.ancha .cuerpo{padding-bottom:70px}
 #aviso{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:70;background:var(--tinta);color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .3s}
 #aviso.ver{opacity:1}
 
@@ -189,4 +191,8 @@ table.comp td:first-child{text-align:left;color:var(--gris)}
   .franja span{right:auto;left:4px;margin:0}
   .buscar{padding:0 12px;font-size:14px}
   .sello{width:128px;height:128px}
+  #edificio.pisos .btn-blanco.centro{bottom:78px}
+  .ed-titulo{bottom:78px;max-width:none}
+  .intro-pie{bottom:78px}
 }
+#edificio.pisos .ed-titulo{display:none}

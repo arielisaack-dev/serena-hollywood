@@ -16,7 +16,6 @@ function ir(nombre) {
   $$(".pantalla").forEach((p) => p.classList.toggle("activa", p.id === nombre));
   const dentro = nombre === "edificio" || nombre === "planta";
   $("#barra").classList.toggle("oculto", !dentro);
-  $("#wa").classList.toggle("oculto", !dentro);
   $("#btnVolver").classList.toggle("oculto", nombre !== "planta");
   $("#pisos").classList.toggle("oculto", !(nombre === "planta" || (nombre === "edificio" && $("#edificio").classList.contains("pisos"))));
   document.body.classList.toggle("claro", nombre === "planta");
@@ -317,8 +316,7 @@ if (CONFIG.otrosProyectos.length) $("#mProyectos").innerHTML = "<h5>OTROS PROYEC
 $("#btnBuscar").onclick = buscador;
 $("#btnGaleria").onclick = galeria;
 $("#btnPantalla").onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
-$("#wa").href = linkContacto(`¡Hola! Me gustaría recibir más información sobre el proyecto "${CONFIG.nombre}".`);
-if (!CONFIG.whatsapp) { $("#wa").style.background = "var(--marron)"; $("#wa").textContent = "✉"; }
+$("#wa").href = linkContacto(CONFIG.mensajeReunion);
 
 /* ---------- arranque ---------- */
 ponerFoto(VISTAS[0]); flechas();
