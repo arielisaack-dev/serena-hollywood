@@ -17,7 +17,8 @@ function ir(nombre) {
   const dentro = nombre === "edificio" || nombre === "planta";
   $("#barra").classList.toggle("oculto", !dentro);
   $("#btnVolver").classList.toggle("oculto", nombre !== "planta");
-  $("#pisos").classList.toggle("oculto", !(nombre === "planta" || (nombre === "edificio" && $("#edificio").classList.contains("pisos"))));
+  $("#pisos").classList.toggle("oculto", !dentro);
+  window.M3D?.edificio.activar(nombre === "edificio"); window.M3D?.planta.activar(nombre === "planta");
   document.body.classList.toggle("claro", nombre === "planta");
   if (nombre !== "intro") $("#introVideo").pause();
   if (nombre === "edificio") { history.replaceState(null, "", "#edificio"); ajustar(); }
@@ -50,56 +51,18 @@ function encajar(marco, ratio, area, margen = 0) {
   marco.style.width = w + "px"; marco.style.height = alto + "px";
 }
 function ajustar() {
-  encajar($("#edMarco"), enPisos() ? VISTA_PISOS.ratio : RATIO_VISTA, $("#edificio"));
+  if (window.M3D) return;                                // con 3D cada escena se acomoda sola
+  encajar($("#edMarco"), VISTA_PISOS.ratio, $("#edificio"));
   const area = $(".pl-area");
   if (area.clientWidth) encajar($("#plMarco"), RECORTE.w / RECORTE.h, area, innerWidth < 820 ? 6 : 28);
 }
 addEventListener("resize", ajustar);
-const enPisos = () => $("#edificio").classList.contains("pisos");
-VISTAS.forEach((v) => { new Image().src = `media/render/${v.id}.jpg`; }); // se precargan para que el pasaje no parpadee
-
-function ponerFoto(v, alTerminar) {
-  const img = $("#edImg"), nueva = new Image();
-  nueva.onload = () => { img.src = nueva.src; alTerminar && alTerminar(); };
-  nueva.src = `media/render/${v.id}.jpg`;
-  $("#edFondo").style.backgroundImage = `url(media/render/${v.id}_m.jpg)`;
-  $("#edTitulo").textContent = v.titulo;
-}
-function flechas() {
-  $("#edPrev").classList.toggle("oculto", enPisos() || vista === 0);
-  $("#edNext").classList.toggle("oculto", enPisos() || vista === VISTAS.length - 1);
-}
-/* Pasa a la posición vecina reproduciendo el video de pasaje; al terminar queda la foto fija de destino */
-let pasando = false;
-function pasar(dir) {
-  const destino = vista + dir;
-  if (pasando || enPisos() || destino < 0 || destino >= VISTAS.length) return;
-  pasando = true;
-  const v = $("#edVideo"), origen = vista;
-  const terminar = () => {
-    vista = destino;
-    ponerFoto(VISTAS[destino], () => { v.classList.remove("ver"); v.removeAttribute("src"); v.load(); pasando = false; flechas(); });
-  };
-  v.onplaying = () => v.classList.add("ver");
-  v.onended = terminar; v.onerror = terminar;
-  v.src = `media/video/t_${origen}${destino}.mp4`;
-  $("#edTitulo").textContent = "";
-  v.play().catch(terminar);
-}
-function modoPisos(si) {
-  if (pasando) return;
-  $("#edificio").classList.toggle("pisos", si);
-  $("#btnVerPisos").textContent = si ? "✕ Cerrar pisos" : "☷ Ver pisos";
-  $("#pisos").classList.toggle("oculto", !si && pantalla !== "planta");
-  const img = $("#edImg"); img.style.opacity = 0;
-  ajustar();
-  ponerFoto(si ? VISTA_PISOS : VISTAS[vista], () => { img.style.opacity = 1; });
-  flechas();
-}
-$("#edPrev").onclick = () => pasar(-1);
-$("#edNext").onclick = () => pasar(1);
-addEventListener("keydown", (e) => { if (pantalla === "edificio" && !$("#modales").children.length) { if (e.key === "ArrowRight") pasar(1); if (e.key === "ArrowLeft") pasar(-1); } });
-$("#btnVerPisos").onclick = () => modoPisos(!enPisos());
+/* Vista de respaldo (si el equipo no tiene 3D): el render del frente con una franja por piso */
+$("#edImg").src = `media/render/${VISTA_PISOS.id}.jpg`;
+$("#edFondo").style.backgroundImage = `url(media/render/${VISTA_PISOS.id}_m.jpg)`;
+let separado = false;
+$("#btnSeparar").onclick = () => { separado = !separado; window.M3D?.edificio.separar(separado); $("#btnSeparar").textContent = separado ? "Juntar pisos" : "Separar pisos"; };
+function modoPisos() {}
 
 FRANJAS.pisos.forEach(([id, y0, y1]) => {
   const f = h(`<div class="franja" data-piso="${id}" style="left:${FRANJAS.x0 * 100}%;width:${(FRANJAS.x1 - FRANJAS.x0) * 100}%;top:${y0 * 100}%;height:${(y1 - y0) * 100}%"><span>${pisoDe(id).corto}</span></div>`);
@@ -113,11 +76,13 @@ PISOS.forEach((p) => {
   const b = h(`<button data-piso="${p.id}">${p.corto}</button>`);
   b.onclick = () => verPiso(p.id);
   b.onmouseenter = () => pantalla === "edificio" && marcarPiso(p.id);
+  b.onmouseleave = () => pantalla === "edificio" && marcarPiso("");
   $("#pisosLista").append(b);
 });
 function marcarPiso(id) {
   $$("#pisosLista button").forEach((b) => b.classList.toggle("sel", b.dataset.piso === id));
   $$(".franja").forEach((f) => f.classList.toggle("sel", f.dataset.piso === id));
+  window.M3D?.edificio.resaltar(id);
 }
 
 /* ---------- planta ---------- */
@@ -132,7 +97,7 @@ function verPiso(id) {
   if (p.tipos) {
     UNIDADES.filter((u) => u.piso === id).forEach((u) => {
       const item = h(`<button class="u" data-u="${u.id}"><b>Unidad ${u.id}</b><small>${u.amb} ambientes · <span class="tot">${m2(u.total)}</span> · <span>${ESTADO_TXT[u.estado]}</span></small></button>`);
-      const pt = h(`<div class="punto" data-u="${u.id}" style="left:${u.fx * 100}%;top:${u.fy * 100}%"><div class="tip"><b class="t-${u.estado}">${ESTADO_TXT[u.estado]}</b><br>Unidad ${u.id}<br>${u.amb} ambientes<br>${m2(u.total)}</div><i class="e-${u.estado}"></i><em>${u.id}</em></div>`);
+      const pt = h(`<div class="punto" data-u="${u.id}" data-fx="${u.fx}" data-fy="${u.fy}" style="left:${u.fx * 100}%;top:${u.fy * 100}%"><div class="tip"><b class="t-${u.estado}">${ESTADO_TXT[u.estado]}</b><br>Unidad ${u.id}<br>${u.amb} ambientes<br>${m2(u.total)}</div><i class="e-${u.estado}"></i><em>${u.id}</em></div>`);
       [item, pt].forEach((el) => {
         el.onclick = () => verUnidad(u.id);
         el.onmouseenter = () => $$(`[data-u="${u.id}"]`, $("#planta")).forEach((x) => x.classList.add("sobre"));
@@ -150,6 +115,7 @@ function verPiso(id) {
   }
   history.replaceState(null, "", "#piso=" + id);
   ir("planta");
+  window.M3D?.planta.mostrar(p.plano);
   ajustar();
 }
 $("#btnVolver").onclick = () => { ir("edificio"); modoPisos(true); };
@@ -319,7 +285,12 @@ $("#btnPantalla").onclick = () => document.fullscreenElement ? document.exitFull
 $("#wa").href = linkContacto(CONFIG.mensajeReunion);
 
 /* ---------- arranque ---------- */
-ponerFoto(VISTAS[0]); flechas();
+addEventListener("m3d-listo", () => {                   // el motor 3D carga después: se engancha a lo que ya esté en pantalla
+  document.body.classList.add("con3d");
+  ["#edMarco", "#plMarco"].forEach((q) => { $(q).style.width = $(q).style.height = ""; });
+  M3D.edificio.activar(pantalla === "edificio");
+  if (pantalla === "planta") { M3D.planta.activar(true); M3D.planta.mostrar(pisoDe(pisoActual).plano); }
+});
 const mm = location.hash.match(/^#(u|piso)=(\w+)$/);
 if (mm && mm[1] === "u" && unidad(mm[2])) { verPiso(unidad(mm[2]).piso); verUnidad(mm[2]); }
 else if (mm && pisoDe(mm[2])) verPiso(mm[2]);

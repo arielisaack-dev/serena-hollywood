@@ -196,3 +196,23 @@ table.comp td:first-child{text-align:left;color:var(--gris)}
   .intro-pie{bottom:78px}
 }
 #edificio.pisos .ed-titulo{display:none}
+
+/* ---------- modelo 3D ---------- */
+#ed3d,#pl3d{position:absolute;inset:0;display:none;touch-action:none}
+#ed3d canvas,#pl3d canvas{display:block;outline:0}
+body.con3d #ed3d,body.con3d #pl3d{display:block}
+#ed3d{background:linear-gradient(#e6edf0 0%,#f5f3ee 45%,#f3efe8 100%)}
+body.con3d #edificio .fondo-borroso,body.con3d #edificio .ed-marco{display:none}
+body:not(.con3d) #btnSeparar,body:not(.con3d) .ed-ayuda,body:not(.con3d) .pl-ayuda{display:none}
+#btnSeparar{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:3}
+.ed-ayuda,.pl-ayuda{position:absolute;left:16px;bottom:22px;font-size:13px;color:var(--marron-osc);background:rgba(255,255,255,.7);padding:5px 12px;border-radius:20px;pointer-events:none;z-index:3}
+#edTip{position:fixed;z-index:26;background:rgba(30,22,14,.94);color:#fff;padding:8px 12px;border-radius:8px;font-size:12.5px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .12s}
+#edTip.ver{opacity:1}
+body.con3d .pl-marco{left:0;top:0;transform:none;width:100%!important;height:100%!important;pointer-events:none}
+body.con3d #plImg{display:none}
+body.con3d .punto{pointer-events:auto}
+@media (max-width:820px){
+  .ed-ayuda{left:50%;transform:translateX(-50%);bottom:132px;white-space:nowrap}
+  #btnSeparar{bottom:78px}
+  .pl-ayuda{display:none}
+}

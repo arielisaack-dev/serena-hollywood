@@ -10,7 +10,7 @@
 <meta property="og:image" content="media/render/atardecer_m.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
 
@@ -30,24 +30,25 @@
 </section>
 
 <!-- Edificio -->
-<section id="edificio" class="pantalla">
+<section id="edificio" class="pantalla pisos">
+  <div id="ed3d"></div>
   <div class="fondo-borroso" id="edFondo"></div>
   <div class="ed-marco" id="edMarco">
     <img id="edImg" alt="">
-    <video id="edVideo" playsinline muted preload="auto"></video>
     <div id="edFranjas"></div>
   </div>
-  <button class="flecha izq" id="edPrev" aria-label="Vista anterior">‹</button>
-  <button class="flecha der" id="edNext" aria-label="Vista siguiente">›</button>
-  <button id="btnVerPisos" class="btn-blanco centro">☷ Ver pisos</button>
-  <div class="ed-titulo" id="edTitulo"></div>
+  <button id="btnSeparar" class="btn-blanco">Separar pisos</button>
+  <div class="ed-ayuda">Arrastrá para girar · tocá un piso para entrar</div>
+  <div id="edTip"></div>
 </section>
 
 <!-- Planta -->
 <section id="planta" class="pantalla">
   <aside class="pl-lista" id="plLista"></aside>
   <div class="pl-area">
+    <div id="pl3d"></div>
     <div class="pl-marco" id="plMarco"><img id="plImg" alt=""><div id="plPuntos"></div></div>
+    <div class="pl-ayuda">Arrastrá para girar · rueda o dos dedos para acercar</div>
   </div>
 </section>
 
@@ -88,8 +89,10 @@
 
 <svg width="0" height="0" style="position:absolute"><symbol id="iso" viewBox="0 0 40 30"><g fill="currentColor"><path d="M3 5 20 1l17 4-17 4z"/><path d="M3 11.500 20 7.500l17 4-17 4z"/><path d="M3 18 20 14l17 4-17 4z"/><path d="M3 24.500 20 20.500l17 4-17 4z"/></g></symbol></svg>
 
-<script src="estados.js?v=4"></script>
-<script src="data.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="estados.js?v=5"></script>
+<script src="data.js?v=5"></script>
+<script src="media/muros.js?v=5"></script>
+<script src="app.js?v=5"></script>
+<script type="module" src="lib/tres.js?v=5"></script>
 </body>
 </html>
