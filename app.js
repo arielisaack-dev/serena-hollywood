@@ -18,7 +18,7 @@ function ir(nombre) {
   $("#barra").classList.toggle("oculto", !dentro);
   $("#btnVolver").classList.toggle("oculto", nombre !== "planta");
   $("#pisos").classList.toggle("oculto", !dentro);
-  window.M3D?.edificio.activar(nombre === "edificio"); window.M3D?.planta.activar(nombre === "planta");
+  window.M3D?.edificio.activar(nombre === "edificio" && modo === "maqueta"); window.M3D?.planta.activar(nombre === "planta");
   document.body.classList.toggle("claro", nombre === "planta");
   if (nombre !== "intro") $("#introVideo").pause();
   if (nombre === "edificio") { history.replaceState(null, "", "#edificio"); ajustar(); }
@@ -51,15 +51,47 @@ function encajar(marco, ratio, area, margen = 0) {
   marco.style.width = w + "px"; marco.style.height = alto + "px";
 }
 function ajustar() {
-  if (window.M3D) return;                                // con 3D cada escena se acomoda sola
-  encajar($("#edMarco"), VISTA_PISOS.ratio, $("#edificio"));
+  if (modo === "pisos") encajar($("#edMarco"), VISTA_PISOS.ratio, $("#edificio"));
+  if (window.M3D) return;                                // con 3D la planta se acomoda sola
   const area = $(".pl-area");
   if (area.clientWidth) encajar($("#plMarco"), RECORTE.w / RECORTE.h, area, innerWidth < 820 ? 6 : 28);
 }
 addEventListener("resize", ajustar);
-/* Vista de respaldo (si el equipo no tiene 3D): el render del frente con una franja por piso */
+/* El edificio tiene tres modos: "foto" (los renders reales, con flechas), "pisos" (el frente con una franja por piso)
+   y "maqueta" (el modelo 3D que se gira). */
+const FOTOS = [["esquina", "Esquina Guatemala y Arévalo"], ["atardecer", "Frente sobre Arévalo"], ["guatemala", "Frente sobre Guatemala"], ["frente", "Vista aérea desde Arévalo"], ["ochava", "La ochava"]];
+let foto = 0, capaFoto = 0, modo = "foto";
 $("#edImg").src = `media/render/${VISTA_PISOS.id}.jpg`;
-$("#edFondo").style.backgroundImage = `url(media/render/${VISTA_PISOS.id}_m.jpg)`;
+FOTOS.forEach(([id]) => { new Image().src = `media/render/${id}.jpg`; });
+function verFoto(i) {
+  foto = (i + FOTOS.length) % FOTOS.length;
+  const [id, titulo] = FOTOS[foto], img = new Image();
+  img.onload = () => {
+    capaFoto = 1 - capaFoto;
+    const nueva = $(capaFoto ? "#edFotoB" : "#edFotoA"), vieja = $(capaFoto ? "#edFotoA" : "#edFotoB");
+    nueva.src = img.src;
+    nueva.classList.toggle("entera", (img.naturalWidth > img.naturalHeight) !== (innerWidth > innerHeight));   // si no coincide la orientación se muestra entera
+    nueva.classList.add("ver"); vieja.classList.remove("ver");
+  };
+  img.src = `media/render/${id}.jpg`;
+  $("#edFondo").style.backgroundImage = `url(media/render/${id}_m.jpg)`;
+  $("#edTitulo").textContent = titulo;
+}
+function ponerModo(m) {
+  modo = m;
+  $("#edificio").classList.toggle("pisos", m === "pisos"); $("#edificio").classList.toggle("maqueta", m === "maqueta");
+  $("#btnVerPisos").textContent = m === "pisos" ? "✕ Cerrar pisos" : "☷ Ver pisos";
+  $("#btnMaqueta").textContent = m === "maqueta" ? "← Volver a las fotos" : "◈ Maqueta 3D";
+  if (m === "pisos") { $("#edFondo").style.backgroundImage = `url(media/render/${VISTA_PISOS.id}_m.jpg)`; ajustar(); }
+  if (m === "foto") verFoto(foto);
+  window.M3D?.edificio.activar(pantalla === "edificio" && m === "maqueta");
+}
+$("#btnVerPisos").onclick = () => ponerModo(modo === "pisos" ? "foto" : "pisos");
+$("#btnMaqueta").onclick = () => ponerModo(modo === "maqueta" ? "foto" : "maqueta");
+$("#edPrev").onclick = () => verFoto(foto - 1);
+$("#edNext").onclick = () => verFoto(foto + 1);
+addEventListener("keydown", (e) => { if (pantalla === "edificio" && modo === "foto" && !$("#modales").children.length) { if (e.key === "ArrowRight") verFoto(foto + 1); if (e.key === "ArrowLeft") verFoto(foto - 1); } });
+verFoto(0);
 let separado = false;
 $("#btnSeparar").onclick = () => { separado = !separado; window.M3D?.edificio.separar(separado); $("#btnSeparar").textContent = separado ? "Juntar pisos" : "Separar pisos"; };
 let tarde = false;
@@ -290,8 +322,8 @@ $("#wa").href = linkContacto(CONFIG.mensajeReunion);
 /* ---------- arranque ---------- */
 addEventListener("m3d-listo", () => {                   // el motor 3D carga después: se engancha a lo que ya esté en pantalla
   document.body.classList.add("con3d");
-  ["#edMarco", "#plMarco"].forEach((q) => { $(q).style.width = $(q).style.height = ""; });
-  M3D.edificio.activar(pantalla === "edificio");
+  $("#plMarco").style.width = $("#plMarco").style.height = "";
+  M3D.edificio.activar(pantalla === "edificio" && modo === "maqueta");
   if (pantalla === "planta") { M3D.planta.activar(true); M3D.planta.mostrar(pisoDe(pisoActual).plano); }
 });
 const mm = location.hash.match(/^#(u|piso)=(\w+)$/);
