@@ -62,6 +62,9 @@ $("#edImg").src = `media/render/${VISTA_PISOS.id}.jpg`;
 $("#edFondo").style.backgroundImage = `url(media/render/${VISTA_PISOS.id}_m.jpg)`;
 let separado = false;
 $("#btnSeparar").onclick = () => { separado = !separado; window.M3D?.edificio.separar(separado); $("#btnSeparar").textContent = separado ? "Juntar pisos" : "Separar pisos"; };
+let tarde = false;
+$("#btnTarde").onclick = () => { tarde = !tarde; window.M3D?.edificio.atardecer(tarde); $("#btnTarde").textContent = tarde ? "☀ Día" : "☾ Atardecer"; };
+$$("#edVistas button").forEach((b) => { b.onclick = () => window.M3D?.edificio.vista(b.dataset.v); });
 function modoPisos() {}
 
 FRANJAS.pisos.forEach(([id, y0, y1]) => {
@@ -100,8 +103,8 @@ function verPiso(id) {
       const pt = h(`<div class="punto" data-u="${u.id}" data-fx="${u.fx}" data-fy="${u.fy}" style="left:${u.fx * 100}%;top:${u.fy * 100}%"><div class="tip"><b class="t-${u.estado}">${ESTADO_TXT[u.estado]}</b><br>Unidad ${u.id}<br>${u.amb} ambientes<br>${m2(u.total)}</div><i class="e-${u.estado}"></i><em>${u.id}</em></div>`);
       [item, pt].forEach((el) => {
         el.onclick = () => verUnidad(u.id);
-        el.onmouseenter = () => $$(`[data-u="${u.id}"]`, $("#planta")).forEach((x) => x.classList.add("sobre"));
-        el.onmouseleave = () => $$(".sobre", $("#planta")).forEach((x) => x.classList.remove("sobre"));
+        el.onmouseenter = () => { $$(`[data-u="${u.id}"]`, $("#planta")).forEach((x) => x.classList.add("sobre")); window.M3D?.planta.resaltar(u.id); };
+        el.onmouseleave = () => { $$(".sobre", $("#planta")).forEach((x) => x.classList.remove("sobre")); window.M3D?.planta.resaltar(null); };
       });
       lista.append(item); puntos.append(pt);
     });
