@@ -1,46 +1,89 @@
-"""Lee cada plano de media/planta y saca los muros (trazo oscuro y grueso) como rectángulos,
-para levantarlos en 3D. Escribe media/muros.js.  Uso: python tools/generar_muros.py <carpeta del sitio> [carpeta de control]"""
+"""Lee cada plano de media/planta y saca, como rectángulos para levantar en 3D:
+   - muros (trazo oscuro y grueso), - vidrios (borde del interior donde no hay muro), - muebles (formas cerradas de trazo fino).
+Escribe media/muros.js.  Uso: python tools/generar_muros.py <carpeta del sitio> [carpeta de control]"""
 import sys, os, json
 import numpy as np
 from PIL import Image
 from scipy import ndimage as ndi
 DST = sys.argv[1]; DBG = sys.argv[2] if len(sys.argv) > 2 else None
 GW, GH = 825, 611
-out = {}
-for nombre in ['ss3','ss2','ss1','pb','1','2','357','46','8','9','azotea']:
-    im = Image.open(os.path.join(DST,'media','planta',nombre+'.jpg')).convert('RGB').resize((GW*2, GH*2), Image.LANCZOS)
-    a = np.asarray(im).astype(int)
-    lum = a.sum(axis=2) / 3
-    osc = lum < 150                                   # marrón oscuro del muro
-    grueso = ndi.binary_opening(osc, structure=np.ones((5,5)))   # descarta líneas finas (muebles, cotas)
-    lab, n = ndi.label(grueso)
-    areas = ndi.sum(grueso, lab, range(1, n+1))
-    sl = ndi.find_objects(lab)
-    keep = np.zeros(n+1, bool)
-    for i in range(n):                                # descarta letras y símbolos sueltos
-        h = sl[i][0].stop - sl[i][0].start; w = sl[i][1].stop - sl[i][1].start
-        keep[i+1] = areas[i] > 900 or max(h, w) > 70
-    m = keep[lab]
-    m = m.reshape(GH, 2, GW, 2).mean(axis=(1,3)) > 0.4
-    m[int(GH*0.86):, int(GW*0.93):] = False           # rosa de los vientos
-    # rectángulos: tramos por fila, unidos hacia abajo si coinciden
-    rects, abiertos = [], {}
-    for y in range(GH):
-        fila = m[y]; x = 0; tramos = []
-        while x < GW:
+PXM = 2200 / 44.0                                       # px del plano por metro
+
+def rects(m):
+    out, abiertos = [], {}
+    for y in range(m.shape[0]):
+        fila = m[y]; x = 0; tramos = []; n = m.shape[1]
+        while x < n:
             if fila[x]:
                 x0 = x
-                while x < GW and fila[x]: x += 1
+                while x < n and fila[x]: x += 1
                 tramos.append((x0, x - x0))
             else: x += 1
         nuevos = {}
         for t in tramos:
             if t in abiertos: r = abiertos[t]; r[3] += 1; nuevos[t] = r
-            else: r = [t[0], y, t[1], 1]; rects.append(r); nuevos[t] = r
+            else: r = [t[0], y, t[1], 1]; out.append(r); nuevos[t] = r
         abiertos = nuevos
-    out[nombre] = [v for r in rects for v in r]
-    print(nombre, len(rects), 'rectángulos')
+    return [v for r in out for v in r]
+def a_grilla(m, umbral=0.4):
+    return np.asarray(Image.fromarray((m * 255).astype('uint8')).resize((GW, GH), Image.BOX)) > 255 * umbral
+
+muros, vidrios, muebles = {}, {}, {}
+for nombre in ['ss3','ss2','ss1','pb','1','2','357','46','8','9','azotea']:
+    orig = Image.open(os.path.join(DST,'media','planta',nombre+'.jpg')).convert('RGB')
+    # ---- muros
+    a = np.asarray(orig.resize((GW*2, GH*2), Image.LANCZOS)).astype(int)
+    osc = a.sum(axis=2) / 3 < 150
+    grueso = ndi.binary_opening(osc, structure=np.ones((5,5)))
+    lab, n = ndi.label(grueso); areas = ndi.sum(grueso, lab, range(1, n+1)); sl = ndi.find_objects(lab)
+    keep = np.zeros(n+1, bool)
+    for i in range(n):
+        h = sl[i][0].stop - sl[i][0].start; w = sl[i][1].stop - sl[i][1].start
+        keep[i+1] = areas[i] > 900 or max(h, w) > 70
+    m = keep[lab].reshape(GH, 2, GW, 2).mean(axis=(1,3)) > 0.4
+    m[int(GH*0.86):, int(GW*0.93):] = False
+    muros[nombre] = rects(m)
+    # ---- a tamaño completo
+    F = np.asarray(orig).astype(int); H, Wd = F.shape[:2]
+    lum = F.sum(axis=2) / 3
+    muroF = np.asarray(Image.fromarray((m*255).astype('uint8')).resize((Wd, H), Image.NEAREST)) > 0
+    muroF = ndi.binary_dilation(muroF, iterations=2)
+    # ---- vidrios: borde del interior (fondo más oscuro) contra el exterior, donde no hay muro
+    suave = ndi.median_filter(lum, size=9)
+    interior = (suave > 188) & (suave < 228)
+    interior = ndi.binary_closing(interior | muroF, structure=np.ones((15,15))) & ~muroF
+    interior = ndi.binary_opening(interior, structure=np.ones((25,25)))
+    lab, n = ndi.label(interior); ar = ndi.sum(interior, lab, range(1, n+1))
+    interior = np.isin(lab, [i+1 for i in range(n) if ar[i] > 6 * PXM * PXM])      # ambientes de más de 6 m²
+    lleno = interior | muroF
+    borde = ndi.binary_dilation(lleno, iterations=4) & ~lleno & ndi.binary_dilation(interior, iterations=4) & ~ndi.binary_dilation(muroF, iterations=5)
+    lab, n = ndi.label(borde, structure=np.ones((3,3))); sl = ndi.find_objects(lab)
+    ok = [i+1 for i in range(n) if max(sl[i][0].stop - sl[i][0].start, sl[i][1].stop - sl[i][1].start) > 1.15 * PXM]   # las puertas de entrada quedan afuera
+    v = a_grilla(np.isin(lab, ok), 0.3) & ~m
+    vidrios[nombre] = rects(v)
+    # ---- muebles: zonas cerradas por trazo fino, del tamaño de un mueble
+    linea = (lum < 186) | muroF
+    libre = ~ndi.binary_dilation(linea, iterations=1)
+    lab, n = ndi.label(libre); ar = ndi.sum(libre, lab, range(1, n+1)); sl = ndi.find_objects(lab)
+    interiorG = ndi.binary_dilation(interior, iterations=6)
+    mb = np.zeros_like(libre)
+    for i in range(n):
+        if not (0.10 * PXM * PXM < ar[i] < 4.2 * PXM * PXM): continue
+        s = tuple(slice(max(0, q.start - 6), q.stop + 6) for q in sl[i])
+        reg = lab[s] == i + 1
+        if not ndi.binary_erosion(reg, iterations=5).any(): continue            # tiras finas (deck, rayados)
+        if (reg & interiorG[s]).sum() < 0.7 * reg.sum(): continue               # solo adentro del piso
+        anillo = ndi.binary_dilation(reg, iterations=5) & ~reg
+        if (anillo & muroF[s]).sum() > 0.45 * anillo.sum(): continue            # encerrado por muros = ambiente, no mueble
+        h = sl[i][0].stop - sl[i][0].start; w = sl[i][1].stop - sl[i][1].start
+        if ar[i] < 0.45 * h * w: continue                                       # formas raras (sobrantes entre líneas)
+        mb[s] |= ndi.binary_dilation(reg, iterations=2)
+    mbg = a_grilla(mb, 0.5) & ~m
+    muebles[nombre] = rects(mbg)
+    print(nombre, len(muros[nombre])//4, 'muros,', len(vidrios[nombre])//4, 'vidrios,', len(muebles[nombre])//4, 'muebles')
     if DBG:
-        Image.fromarray((~m * 255).astype('uint8')).save(os.path.join(DBG, f'muros_{nombre}.png'))
+        d = np.asarray(orig.resize((GW, GH))).copy(); d[m] = (90, 60, 40); d[v] = (0, 150, 255); d[mbg] = (230, 60, 60)
+        Image.fromarray(d).resize((GW*2, GH*2), Image.NEAREST).save(os.path.join(DBG, f'det_{nombre}.png'))
+J = lambda o: json.dumps(o, separators=(",",":"))
 with open(os.path.join(DST,'media','muros.js'),'w') as f:
-    f.write(f'/* Generado por tools/generar_muros.py */\nconst MUROS = {{ gw: {GW}, gh: {GH}, planos: {json.dumps(out, separators=(",",":"))} }};\n')
+    f.write(f'/* Generado por tools/generar_muros.py */\nconst MUROS = {{ gw: {GW}, gh: {GH}, planos: {J(muros)}, vidrios: {J(vidrios)}, muebles: {J(muebles)} }};\n')
