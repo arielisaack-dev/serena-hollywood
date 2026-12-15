@@ -38,8 +38,8 @@ def probar(sx, sy):
     if dy > h // 2: dy -= h
     if dx > w // 2: dx -= w
     if cc[i] > mejor[0]: mejor = (cc[i], sx, sy, -dx * k, -dy * k)
-for sx in np.arange(1.16, 1.40, 0.01):
-    for sy in np.arange(1.16, 1.40, 0.01): probar(sx, sy)
+for sx in np.arange(1.20, 1.76, 0.012):
+    for sy in np.arange(1.20, 1.76, 0.012): probar(sx, sy)
 _, bx, by, _, _ = mejor
 for sx in np.arange(bx - 0.008, bx + 0.009, 0.002):
     for sy in np.arange(by - 0.008, by + 0.009, 0.002): probar(sx, sy)
